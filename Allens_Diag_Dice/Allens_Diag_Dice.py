@@ -376,7 +376,7 @@ def openConfig():
 
     reset_button = tk.Button(
     config_window,
-    text="Reset to Factory",
+    text="Global Reset",
     command=ResetToFactory
 )
     reset_button.pack(pady=10)
