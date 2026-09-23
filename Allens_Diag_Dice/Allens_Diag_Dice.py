@@ -236,151 +236,274 @@ def add_rec(config_window, Rec_listbox):
         command=lambda: save_Rec(diag_entry.get(), Rec_listbox, add_window)
     ).pack(pady=10)
 
+    
 def openConfig():
     config_window = tk.Toplevel(window)
-    config_window.title("Configuration")   
-    config_window.geometry("600x850")
-    dtc_frame = tk.LabelFrame(
+    config_window.title("Configuration")
+    config_window.geometry("600x500")
+
+    # Scrollable area
+    canvas = tk.Canvas(config_window)
+    scrollbar = tk.Scrollbar(
         config_window,
+        orient="vertical",
+        command=canvas.yview
+    )
+
+    scrollable_frame = tk.Frame(canvas)
+
+    scrollable_frame.bind(
+        "<Configure>",
+        lambda e: canvas.configure(
+            scrollregion=canvas.bbox("all")
+        )
+    )
+
+    canvas_window = canvas.create_window(
+        (0, 0),
+        window=scrollable_frame,
+        anchor="nw"
+    )
+
+    def resize_scrollable_frame(event):
+        canvas.itemconfig(
+            canvas_window,
+            width=event.width
+        )
+
+    canvas.bind(
+        "<Configure>",
+        resize_scrollable_frame
+    )
+
+    canvas.configure(
+        yscrollcommand=scrollbar.set
+    )
+
+    # Mouse wheel scrolling
+    def scroll_config(event):
+        canvas.yview_scroll(
+            int(-1 * (event.delta / 120)),
+            "units"
+        )
+
+    config_window.bind(
+        "<MouseWheel>",
+        scroll_config
+    )
+
+    canvas.pack(
+        side="left",
+        fill="both",
+        expand=True
+    )
+
+    scrollbar.pack(
+        side="right",
+        fill="y"
+    )
+
+
+
+    dtc_frame = tk.LabelFrame(
+        scrollable_frame,
         text=" Diagnostic Trouble Codes (DTC) ",
         font=("Arial", 12, "bold"),
         padx=10,
         pady=10
     )
+
     dtc_listbox = tk.Listbox(
         dtc_frame
     )
-    dtc_listbox.pack(fill="both", expand=True)
-    dtc_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+    dtc_listbox.pack(
+        fill="both",
+        expand=True
+    )
+
+    dtc_frame.pack(
+        fill="both",
+        expand=True,
+        padx=10,
+        pady=10
+    )
+
     for item in DTC_Dice_list_custom:
-        dtc_listbox.insert(tk.END, item)
+        dtc_listbox.insert(
+            tk.END,
+            item
+        )
 
+    DTC_button_frame = tk.Frame(
+        dtc_frame
+    )
 
-    DTC_button_frame = tk.Frame(dtc_frame)
     DTC_button_frame.pack()
 
-    DTC_add_button = tk.Button(DTC_button_frame,
-                                text="Add",
-                                command=lambda: add_dtc(config_window, dtc_listbox))
-    DTC_add_button.pack(side="left")
+    DTC_add_button = tk.Button(
+        DTC_button_frame,
+        text="Add",
+        command=lambda: add_dtc(
+            config_window,
+            dtc_listbox
+        )
+    )
 
-    #DTC_edit_button = tk.Button(DTC_button_frame, text="Edit", command=ButtonTest)
-    #DTC_edit_button.pack(side="left")
+    DTC_add_button.pack(
+        side="left"
+    )
 
-    DTC_delete_button = tk.Button(DTC_button_frame, text="Delete", command=lambda: deleteItem(0, dtc_listbox))
-    DTC_delete_button.pack(side="left")
+    DTC_delete_button = tk.Button(
+        DTC_button_frame,
+        text="Delete",
+        command=lambda: deleteItem(
+            0,
+            dtc_listbox
+        )
+    )
+
+    DTC_delete_button.pack(
+        side="left"
+    )
 
 
-    
-    #add_DCT_button = tk.Button(
-     #   config_window,
-      #  text="Add DCT Item",
-       # command=Add_DTC
-    #)
-    #add_DCT_button.pack(pady=10)
-
-    #del_DCT_button = tk.Button(
-      #      config_window,
-    #        text="Delete DCT Item",
-     #      # command=Add_DTC
-    #    )
-    #del_DCT_button.pack(pady=10)
 
     Diag_frame = tk.LabelFrame(
-        config_window,
+        scrollable_frame,
         text=" Diagnostic Items ",
         font=("Arial", 12, "bold"),
         padx=10,
         pady=10
     )
+
     Diag_listbox = tk.Listbox(
         Diag_frame
     )
-    Diag_listbox.pack(fill="both", expand=True)
-    Diag_frame.pack(fill="both", expand=True, padx=10, pady=10)
-    for item in Diag_Dice_List_Custom:
-            Diag_listbox.insert(tk.END, item)
 
-    Diag_button_frame = tk.Frame(Diag_frame)
+    Diag_listbox.pack(
+        fill="both",
+        expand=True
+    )
+
+    Diag_frame.pack(
+        fill="both",
+        expand=True,
+        padx=10,
+        pady=10
+    )
+
+    for item in Diag_Dice_List_Custom:
+        Diag_listbox.insert(
+            tk.END,
+            item
+        )
+
+    Diag_button_frame = tk.Frame(
+        Diag_frame
+    )
+
     Diag_button_frame.pack()
 
-    Diag_add_button = tk.Button(Diag_button_frame, text="Add", command=lambda: add_diag(config_window, Diag_listbox))
-    Diag_add_button.pack(side="left")
+    Diag_add_button = tk.Button(
+        Diag_button_frame,
+        text="Add",
+        command=lambda: add_diag(
+            config_window,
+            Diag_listbox
+        )
+    )
 
-    #Diag_edit_button = tk.Button(Diag_button_frame, text="Edit", command=ButtonTest)
-    #Diag_edit_button.pack(side="left")
+    Diag_add_button.pack(
+        side="left"
+    )
 
-    Diag_delete_button = tk.Button(Diag_button_frame, text="Delete", command=lambda: deleteItem(1, Diag_listbox))
-    Diag_delete_button.pack(side="left")
+    Diag_delete_button = tk.Button(
+        Diag_button_frame,
+        text="Delete",
+        command=lambda: deleteItem(
+            1,
+            Diag_listbox
+        )
+    )
 
+    Diag_delete_button.pack(
+        side="left"
+    )
 
-
-    #add_Diag_button = tk.Button(
-    #    config_window,
-    #    text="Add Diagnostic Item",
-       # command=Add_DTC
-    #)
-    #add_Diag_button.pack(pady=10)
-
-    #del_Diag_button = tk.Button(
-    #        config_window,
-    #        text="Delete Diagnostic Item",
-    #       # command=Add_DTC
-    #    )
-    #del_Diag_button.pack(pady=10)
 
     Rec_frame = tk.LabelFrame(
-            config_window,
-            text=" Recommended Repairs ",
-            font=("Arial", 12, "bold"),
-            padx=10,
-            pady=10
-        )
+        scrollable_frame,
+        text=" Recommended Repairs ",
+        font=("Arial", 12, "bold"),
+        padx=10,
+        pady=10
+    )
+
     Rec_listbox = tk.Listbox(
         Rec_frame
     )
 
-    Rec_listbox.pack(fill="both", expand=True)
-    Rec_frame.pack(fill="both", expand=True, padx=10, pady=10)
+    Rec_listbox.pack(
+        fill="both",
+        expand=True
+    )
+
+    Rec_frame.pack(
+        fill="both",
+        expand=True,
+        padx=10,
+        pady=10
+    )
+
     for item in Recommendation_Work_Dice_List_Custom:
-            Rec_listbox.insert(tk.END, item)
+        Rec_listbox.insert(
+            tk.END,
+            item
+        )
 
+    rec_button_frame = tk.Frame(
+        Rec_frame
+    )
 
-
-    rec_button_frame = tk.Frame(Rec_frame)
     rec_button_frame.pack()
 
-    rec_add_button = tk.Button(rec_button_frame, text="Add", command=lambda: add_rec(config_window, Rec_listbox))
-    rec_add_button.pack(side="left")
+    rec_add_button = tk.Button(
+        rec_button_frame,
+        text="Add",
+        command=lambda: add_rec(
+            config_window,
+            Rec_listbox
+        )
+    )
 
-    #rec_edit_button = tk.Button(rec_button_frame, text="Edit", command=ButtonTest)
-    #rec_edit_button.pack(side="left")
+    rec_add_button.pack(
+        side="left"
+    )
 
-    rec_delete_button = tk.Button(rec_button_frame, text="Delete", command=lambda: deleteItem(2, Rec_listbox))
-    rec_delete_button.pack(side="left")
-    
+    rec_delete_button = tk.Button(
+        rec_button_frame,
+        text="Delete",
+        command=lambda: deleteItem(
+            2,
+            Rec_listbox
+        )
+    )
 
-   # add_REC_button = tk.Button(
-   #     config_window,
-   #     text="Add Recommended Repair",
-       # command=Add_DTC
-    #)
-    #add_REC_button.pack(pady=10)
+    rec_delete_button.pack(
+        side="left"
+    )
 
-    #del_REC_button = tk.Button(
-    #    config_window,
-    #    text="Delete Recommended Repair",
-       # command=Add_DTC
-    #)
-    #del_REC_button.pack(pady=10)
 
     reset_button = tk.Button(
-    config_window,
-    text="Global Reset",
-    command=ResetToFactory
-)
-    reset_button.pack(pady=10)
+        scrollable_frame,
+        text="Global Reset",
+        command=ResetToFactory
+    )
 
+    reset_button.pack(
+        pady=10
+    )
 ## start Gui 
 window = tk.Tk()
 window.title("Vehicle Diagnostic Analyzer")
